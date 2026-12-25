@@ -24,3 +24,23 @@ create policy "Public delete photos"
 
 -- 3. Mengaktifkan Realtime pada tabel photos
 alter publication supabase_realtime add table public.photos;
+
+-- 4. Membuat Storage bucket 'photos' (public agar image_url bisa diakses langsung)
+insert into storage.buckets (id, name, public)
+values ('photos', 'photos', true)
+on conflict (id) do nothing;
+
+-- Policy Storage untuk baca, upload, ubah, dan hapus di bucket 'photos'
+create policy "Public read bucket photos"
+  on storage.objects for select to anon, authenticated
+  using (bucket_id = 'photos');
+create policy "Public upload bucket photos"
+  on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'photos');
+create policy "Public update bucket photos"
+  on storage.objects for update to anon, authenticated
+  using (bucket_id = 'photos')
+  with check (bucket_id = 'photos');
+create policy "Public delete bucket photos"
+  on storage.objects for delete to anon, authenticated
+  using (bucket_id = 'photos');
